@@ -123,3 +123,61 @@ State the exact setup and its limits: two synthetic test examples with obvious l
 - How does your team distinguish a reward-model improvement from independent task improvement?
 - How do you control prompt leakage, judge bias and distribution shift in your evaluation sets?
 - What trade-offs do you see between online rollout cost and offline preference optimization?
+
+## A five-minute walkthrough you can practice
+
+**Minute 1 - problem and scope.** “The project explores how preference data can be used to steer model behavior. It currently includes toy reward, DPO, and PPO workflows plus experimental transformer reward and DPO training. Distributed training and language-model PPO are future work.”
+
+**Minute 2 - data and leakage.** Show `configs/toy.jsonl` and `data.py`. Explain the required fields, family split and source hash. Point out that exact checks do not detect paraphrases, and that the demonstration data leaks the words `correct` and `wrong`.
+
+**Minute 3 - reward and DPO.** Show `reward_objective`, `sequence_logps`, and `dpo_objective` in `hf_training.py`. Explain that reward modeling scores both answers; DPO instead compares response-only policy and frozen-reference log-probability margins. Explain why identical policy and reference give `log(2)`.
+
+**Minute 4 - online PPO.** Open `toy.py` and trace action sampling, reward shaping, the scalar baseline and the clipped ratio. Make clear that the agent picks one of two supplied answers; it does not generate tokens. Explain why the signs of advantages change which side is clipped.
+
+**Minute 5 - verification and next steps.** Show `tests/test_torch.py` and `tests/test_hf_integration.py`. Explain the local tiny random-model smoke test and why it is not a benchmark. Propose checkpoint restoration, token-level PPO and independent evaluation before scaling out.
+
+## A live demonstration
+
+Run the four toy commands in the README, then open `artifacts/run.json` and identify the seed, source hash, weights and validation metrics. Explain that the synthetic test results are not evidence of accuracy on real tasks. If optional dependencies are installed, run `python -m unittest discover -s tests -v` and identify the tiny-model integration test. Be explicit about any skipped tests in the environment you use.
+
+## Questions for deeper discussion
+
+### 26. Why does the DPO reference comparison use differences of log probabilities?
+
+The policy's chosen-versus-rejected log-probability difference represents relative preference. Subtracting the reference's corresponding difference measures the change in relative preference from the starting model. The implemented objective applies a sigmoid to that adjusted margin. It does not enforce a hard KL bound or guarantee improvement on unseen tasks.
+
+### 27. Why can pooling the last non-padding token fail?
+
+Different architectures and tokenizers may use different special tokens, padding conventions or attention patterns. A last-token representation is a practical choice, but it should be validated for the selected architecture and data format. The current code assumes right padding and uses the attention mask to identify the final real token.
+
+### 28. What is the role of beta in this implementation?
+
+Beta multiplies the policy-versus-reference preference margin inside the DPO loss. It changes the loss's sensitivity to the margin and affects optimization dynamics. It should be chosen on validation data; the project has not run a systematic beta sweep.
+
+### 29. Why does the transformer training loop disable dropout?
+
+Both the trainable model and frozen reference are evaluated without dropout so their log probabilities are comparable and deterministic for a given batch. Gradients are still enabled for the trainable model during updates; evaluation mode is not the same as disabling autograd.
+
+### 30. What does the source hash provide?
+
+It identifies the exact bytes of the input file used in preparation, making it easier to detect a changed dataset. It does not prove that data is correct, licensed, free from contamination, or representative.
+
+### 31. How would you resume training safely?
+
+Load the original model architecture and tokenizer, restore model and optimizer state, record and restore random-number generator states and data order, and validate that the dataset and configuration match. Test that a resumed run matches an uninterrupted run within the relevant determinism limits. The current transformer workflow saves some state but does not implement this process.
+
+### 32. What does the GitHub Actions badge prove?
+
+It links to the status of the repository's configured CI workflow. The current workflow installs only the base package, so optional PyTorch/Transformers tests may be skipped. Inspect the workflow log and skipped-test count before claiming those tests passed in CI.
+
+### 33. How would you make a fair PPO-versus-DPO comparison?
+
+Start from the same checkpoint and use clearly defined, appropriately separated data and evaluation sets. Record policy updates, samples, wall-clock time, hardware and compute budget; use multiple seeds where feasible. Evaluate both with independent task and preference measures, report uncertainty, and avoid tuning on the final test set. This comparison has not yet been performed here.
+
+### 34. What is the difference between a saved checkpoint and a deployable model?
+
+A checkpoint may contain tensors and optimizer state sufficient for a future restoration routine. A deployable model also needs a tested loading path, compatible architecture and tokenizer, inference configuration, documented provenance and validation. This project has no supported transformer checkpoint restoration or export interface.
+
+### 35. How would you avoid overstating your contribution?
+
+Describe the exact code and tests, distinguish toy demonstrations from real model results, and say which components were experimental or unfinished. Attribute work accurately and avoid claiming numerical improvement, human preference wins or distributed performance without supporting experiments.

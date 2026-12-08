@@ -1,5 +1,7 @@
 # AlignForge
 
+![AlignForge banner: preference learning, made visible](docs/assets/alignforge-banner.svg)
+
 **A hands-on guide to preference learning and alignment algorithms.**
 
 [![Tests](https://github.com/harshalDharpure/AlignForge-Distributed-LLM-Alignment-and-Reinforcement-Learning-Framework/actions/workflows/tests.yml/badge.svg)](https://github.com/harshalDharpure/AlignForge-Distributed-LLM-Alignment-and-Reinforcement-Learning-Framework/actions/workflows/tests.yml)
@@ -7,7 +9,7 @@
 ![Status](https://img.shields.io/badge/status-research%20prototype-f59e0b)
 ![Scope](https://img.shields.io/badge/scope-educational-6d28d9)
 
-[Get started](#run-the-toy-workflow) ? [Architecture](#architecture-and-data-flow) ? [Algorithms](#how-the-algorithms-work) ? [Interview guide](docs/INTERVIEW_GUIDE.md) ? [Implementation status](reports/STATUS.md)
+[Get started](#run-the-toy-workflow) | [Architecture](#architecture-and-data-flow) | [Algorithms](#how-the-algorithms-work) | [Interview guide](docs/INTERVIEW_GUIDE.md) | [Implementation status](reports/STATUS.md)
 
 **AlignForge is an educational alignment research prototype** for studying how preference data, reward models, Direct Preference Optimization (DPO), and Proximal Policy Optimization (PPO) fit together. It contains a working toy alignment workflow and experimental Hugging Face transformer reward and DPO workflows.
 
@@ -37,13 +39,13 @@ AlignForge makes the mathematics and data flow inspectable on a small scale. It 
 
 ```mermaid
 flowchart TD
-    A["Preference JSONL<br/>prompt ? chosen ? rejected ? family"] --> B["Validate + audit<br/>duplicates ? contradictions ? length"]
+    A["Preference JSONL<br/>prompt | chosen | rejected | family"] --> B["Validate + audit<br/>duplicates | contradictions | length"]
     B --> C["Split by prompt family<br/>record source hash"]
     C --> TR["Training split"]
     C --> VA["Validation split"]
     C --> TE["Test split"]
-    TR --> T["Toy workflows<br/>reward ? DPO ? one-step PPO"]
-    TR --> H["Experimental transformer workflows<br/>reward ? DPO"]
+    TR --> T["Toy workflows<br/>reward | DPO | one-step PPO"]
+    TR --> H["Experimental transformer workflows<br/>reward | DPO"]
     VA --> T
     VA --> H
     T --> J["Toy JSON checkpoint + metrics"]
@@ -118,7 +120,7 @@ The tokenizer must supply a padding token or EOS token. Prompt and response are 
 ```mermaid
 flowchart LR
     P["Prompt + chosen / rejected"] --> RM["Reward model<br/>score both responses"]
-    RM --> BT["Bradley?Terry loss<br/>increase preferred margin"]
+    RM --> BT["Bradley-Terry loss<br/>increase preferred margin"]
     P --> POL["Policy response log probabilities"]
     P --> REF["Frozen reference<br/>response log probabilities"]
     POL --> DPO["DPO loss<br/>compare relative margins"]
@@ -195,6 +197,10 @@ On the documented Windows CPU environment, Python 3.13, PyTorch 2.15.0, and Tran
 The committed toy run uses six training, two validation and two test examples. On those two test examples, the recorded reward pairwise accuracy was 1.0; chosen-action probability was 0.50 for the uniform baseline, approximately 0.942 for DPO and 0.988 for PPO. **These numbers are not meaningful performance claims:** the examples explicitly contain the words `correct` and `wrong`, and the toy features count those words. They demonstrate that the software runs and can exploit an obvious shortcut, not that it understands arithmetic or generalizes.
 
 The independent evaluation, multiple seeds, real model benchmarks, safety tests, statistical confidence intervals and compute comparisons needed for a research claim have not been performed.
+
+## Prepare for an interview
+
+Start with the [interview guide](docs/INTERVIEW_GUIDE.md): it includes a one-minute explanation, a deeper walkthrough, 25 practice questions with answers, and questions to ask your interviewer. Use the diagrams above to explain the flow, then run the toy workflow and trace the corresponding code. No guide can predict every question: practice the underlying concepts and be ready to explain the project's limitations.
 
 ## How to explain this in an interview
 
