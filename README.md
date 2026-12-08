@@ -1,4 +1,13 @@
-﻿# AlignForge
+# AlignForge
+
+**A hands-on guide to preference learning and alignment algorithms.**
+
+[![Tests](https://github.com/harshalDharpure/AlignForge-Distributed-LLM-Alignment-and-Reinforcement-Learning-Framework/actions/workflows/tests.yml/badge.svg)](https://github.com/harshalDharpure/AlignForge-Distributed-LLM-Alignment-and-Reinforcement-Learning-Framework/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Status](https://img.shields.io/badge/status-research%20prototype-f59e0b)
+![Scope](https://img.shields.io/badge/scope-educational-6d28d9)
+
+[Get started](#run-the-toy-workflow) ? [Architecture](#architecture-and-data-flow) ? [Algorithms](#how-the-algorithms-work) ? [Interview guide](docs/INTERVIEW_GUIDE.md) ? [Implementation status](reports/STATUS.md)
 
 **AlignForge is an educational alignment research prototype** for studying how preference data, reward models, Direct Preference Optimization (DPO), and Proximal Policy Optimization (PPO) fit together. It contains a working toy alignment workflow and experimental Hugging Face transformer reward and DPO workflows.
 
@@ -12,40 +21,44 @@ AlignForge makes the mathematics and data flow inspectable on a small scale. It 
 
 ## What actually works?
 
-| Component | Current implementation | Evidence and limits |
-| --- | --- | --- |
-| Preference preparation | JSONL validation, exact-duplicate and reverse-label audit, family-level split, source hash | Exact checks cannot identify semantic duplicates or guarantee clean data. |
-| Toy reward model | Linear reward trained with the Bradley–Terry pairwise loss | Uses hand-designed text features, not a transformer. |
-| Toy DPO | Offline preference optimization against a uniform reference policy | A two-action bandit, not language generation. |
-| Toy PPO | Online one-step contextual bandit with sampled actions, learned reward, reference KL penalty, clipping and a scalar value baseline | No token-level trajectories, multi-step critic, or distributed rollouts. |
-| Transformer reward | Transformer backbone plus scalar head on the last non-padding token | Tiny randomly initialized GPT-2 smoke test; not validated on real datasets. |
-| Transformer DPO | Response-only log probabilities, frozen initial reference, validation, gradient clipping and saved state | Full-model experimental training; no adapter path, cache, or resume interface. |
-| Tests | Numerical, masking, data, toy training and offline tiny-model integration tests | 13 passed in the documented local environment; no external-framework equivalence test. |
+| Component | Status | Current implementation | Evidence and limits |
+| --- | --- | --- | --- |
+| Preference preparation | **Implemented** | JSONL validation, exact-duplicate and reverse-label audit, family-level split, source hash | Exact checks cannot identify semantic duplicates or guarantee clean data. |
+| Toy reward model | **Implemented** | Linear reward trained with the Bradley–Terry pairwise loss | Uses hand-designed text features, not a transformer. |
+| Toy DPO | **Implemented** | Offline preference optimization against a uniform reference policy | A two-action bandit, not language generation. |
+| Toy PPO | **Implemented** | Online one-step contextual bandit with sampled actions, learned reward, reference KL penalty, clipping and a scalar value baseline | No token-level trajectories, multi-step critic, or distributed rollouts. |
+| Transformer reward | **Experimental** | Transformer backbone plus scalar head on the last non-padding token | Tiny randomly initialized GPT-2 smoke test; not validated on real datasets. |
+| Transformer DPO | **Experimental** | Response-only log probabilities, frozen initial reference, validation, gradient clipping and saved state | Full-model experimental training; no adapter path, cache, or resume interface. |
+| Tests | **Implemented** | Numerical, masking, data, toy training and offline tiny-model integration tests | 13 passed in the documented local environment; no external-framework equivalence test. |
 
 **Not implemented:** language-model PPO, GRPO and other advanced methods, Ray/vLLM/FSDP/DeepSpeed integrations, distributed coordination, robust independent evaluation, reference caching, model export and training resumption. Do not present these as completed work. The intended full lifecycle and experiments remain future work.
 
 ## Architecture and data flow
 
-```text
-JSONL preference pairs
-  prompt + chosen + rejected + family
-                 |
-                 v
-        validate and audit
-                 |
-    split by prompt family, hash source
-         /             |             \
-      train        validation        test
-        |               |              |
-        |               |          held-out toy
-        |               |          evaluation
-        v               v
-  toy reward/DPO/PPO  metrics during training
-  OR experimental transformer reward/DPO
-        |
-        v
-  saved weights and metrics
+```mermaid
+flowchart TD
+    A["Preference JSONL<br/>prompt ? chosen ? rejected ? family"] --> B["Validate + audit<br/>duplicates ? contradictions ? length"]
+    B --> C["Split by prompt family<br/>record source hash"]
+    C --> TR["Training split"]
+    C --> VA["Validation split"]
+    C --> TE["Test split"]
+    TR --> T["Toy workflows<br/>reward ? DPO ? one-step PPO"]
+    TR --> H["Experimental transformer workflows<br/>reward ? DPO"]
+    VA --> T
+    VA --> H
+    T --> J["Toy JSON checkpoint + metrics"]
+    H --> S["Model and optimizer state + metrics"]
+    J --> E["Toy held-out evaluation"]
+    TE --> E
+    classDef data fill:#e0f2fe,stroke:#0284c7,color:#082f49;
+    classDef train fill:#ede9fe,stroke:#7c3aed,color:#2e1065;
+    classDef output fill:#dcfce7,stroke:#16a34a,color:#052e16;
+    class A,B,C,TR,VA,TE data;
+    class T,H train;
+    class J,S,E output;
 ```
+
+**How to read it:** blue nodes prepare and partition data; purple nodes train models; green nodes represent saved outputs and toy evaluation. The transformer path does not currently provide a test-evaluation or checkpoint-restoration command.
 
 The toy PPO policy selects between two supplied candidate responses. Its reward comes from the toy reward model; it does not generate text. The transformer DPO and reward workflows are separate from the toy PPO workflow. The latter is **not** a transformer PPO pipeline.
 
@@ -100,6 +113,44 @@ The tokenizer must supply a padding token or EOS token. Prompt and response are 
 
 ## How the algorithms work
 
+### Reward and DPO: from preference pairs to a learning signal
+
+```mermaid
+flowchart LR
+    P["Prompt + chosen / rejected"] --> RM["Reward model<br/>score both responses"]
+    RM --> BT["Bradley?Terry loss<br/>increase preferred margin"]
+    P --> POL["Policy response log probabilities"]
+    P --> REF["Frozen reference<br/>response log probabilities"]
+    POL --> DPO["DPO loss<br/>compare relative margins"]
+    REF --> DPO
+    BT --> U1["Update reward model"]
+    DPO --> U2["Update policy only"]
+    classDef input fill:#e0f2fe,stroke:#0284c7,color:#082f49;
+    classDef model fill:#ede9fe,stroke:#7c3aed,color:#2e1065;
+    classDef result fill:#dcfce7,stroke:#16a34a,color:#052e16;
+    class P input;
+    class RM,POL,REF model;
+    class BT,DPO,U1,U2 result;
+```
+
+Reward-model training and DPO are **separate paths** in the current transformer implementation; DPO does not use the learned reward model.
+
+### Toy PPO: a single online update cycle
+
+```mermaid
+flowchart LR
+    Q["Prompt + two candidates"] --> OLD["Sample from old toy policy"]
+    OLD --> RW["Frozen learned reward<br/>minus sampled reference penalty"]
+    RW --> ADV["Advantage = shaped reward<br/>minus scalar baseline"]
+    ADV --> CLIP["Clipped PPO objective<br/>multiple update epochs"]
+    CLIP --> NEW["Updated toy policy"]
+    NEW -. "next batch" .-> OLD
+    classDef step fill:#fff7ed,stroke:#ea580c,color:#431407;
+    class Q,OLD,RW,ADV,CLIP,NEW step;
+```
+
+The loop illustrates the feedback cycle; it selects among provided candidates and does not generate language-model tokens.
+
 ### Reward modeling: Bradley–Terry preference loss
 
 For prompt `x` and two responses `y_chosen` and `y_rejected`, a reward model assigns scalar scores. Bradley–Terry models the probability that the chosen answer is preferred as `sigmoid(r_chosen - r_rejected)`. The loss is:
@@ -136,6 +187,8 @@ An advantage measures how much better an action's reward is than the baseline. C
 `math.py` separately implements generalized advantage estimation (GAE). Terminal masks prevent bootstrapping into the next episode. GAE is not needed by the one-step toy loop. See [the mathematical notes](docs/MATH.md).
 
 ## Results and verification
+
+> **Reading the test badge:** the GitHub Actions workflow installs the base package and runs the test suite. Transformer tests may be skipped in that environment when optional ML dependencies are absent. The local 13-test result below used the optional ML dependencies.
 
 On the documented Windows CPU environment, Python 3.13, PyTorch 2.15.0, and Transformers 5.27.0, **13 tests passed**. The offline integration test creates a tiny randomly initialized GPT-2 model, runs reward and DPO training, and reads saved checkpoint metadata. It does not prove that real pretrained models work correctly, restore a checkpoint for inference, or establish alignment quality.
 
