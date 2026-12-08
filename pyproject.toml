@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "alignforge"
+version = "0.1.0"
+description = "Transparent small-scale alignment research prototype"
+requires-python = ">=3.10"
+[project.scripts]
+alignforge = "alignforge.cli:main"
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.optional-dependencies]
+ml = ["torch>=2.4", "transformers>=4.45", "accelerate", "peft"]
+test = ["pytest"]

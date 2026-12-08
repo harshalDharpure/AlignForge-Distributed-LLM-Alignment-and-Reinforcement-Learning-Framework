@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "kind": "toy_contextual_bandit",
+  "source_sha256": "563af16077969ebf143f5e9828135cc82bd58a534ed7f4bdefbd4f4da0031741",
+  "seed": 42,
+  "data": {
+    "schema_version": 1,
+    "source_sha256": "563af16077969ebf143f5e9828135cc82bd58a534ed7f4bdefbd4f4da0031741",
+    "seed": 42,
+    "audit": {
+      "rows": 10,
+      "exact_duplicates": 0,
+      "contradictions": 0,
+      "mean_length_difference": 2.0
+    },
+    "splits": {
+      "train": [
+        {
+          "family": "arithmetic-a",
+          "prompt": "What is one plus one?",
+          "chosen": "correct: 2",
+          "rejected": "wrong: 3",
+          "source": "synthetic"
+        },
+        {
+          "family": "arithmetic-b",
+          "prompt": "What is two plus two?",
+          "chosen": "correct: 4",
+          "rejected": "wrong: 5",
+          "source": "synthetic"
+        },
+        {
+          "family": "arithmetic-e",
+          "prompt": "What is five plus five?",
+          "chosen": "correct: 10",
+          "rejected": "wrong: 11",
+          "source": "synthetic"
+        },
+        {
+          "family": "arithmetic-f",
+          "prompt": "What is six plus six?",
+          "chosen": "correct: 12",
+          "rejected": "wrong: 13",
+          "source": "synthetic"
+        },
+        {
+          "family": "arithmetic-g",
+          "prompt": "What is seven plus seven?",
+          "chosen": "correct: 14",
+          "rejected": "wrong: 15",
+          "source": "synthetic"
+        },
+        {
+          "family": "arithmetic-j",
+          "prompt": "What is ten plus ten?",
+          "chosen": "correct: 20",
+          "rejected": "wrong: 21",
+          "source": "synthetic"
+        }
+      ],
+      "validation": [
+        {
+          "family": "arithmetic-c",
+          "prompt": "What is three plus three?",
+          "chosen": "correct: 6",
+          "rejected": "wrong: 7",
+          "source": "synthetic"
+        },
+        {
+          "family": "arithmetic-i",
+          "prompt": "What is nine plus nine?",
+          "chosen": "correct: 18",
+          "rejected": "wrong: 19",
+          "source": "synthetic"
+        }
+      ],
+      "test": [
+        {
+          "family": "arithmetic-d",
+          "prompt": "What is four plus four?",
+          "chosen": "correct: 8",
+          "rejected": "wrong: 9",
+          "source": "synthetic"
+        },
+        {
+          "family": "arithmetic-h",
+          "prompt": "What is eight plus eight?",
+          "chosen": "correct: 16",
+          "rejected": "wrong: 17",
+          "source": "synthetic"
+        }
+      ]
+    }
+  },
+  "reward_weights": [
+    0.0,
+    0.0404461821919058,
+    2.0223091095952843,
+    -2.0223091095952843,
+    0.0,
+    0.0
+  ],
+  "dpo_weights": [
+    0.0,
+    0.027868031125128808,
+    1.3934015562564404,
+    -1.3934015562564404,
+    0.0,
+    0.0
+  ],
+  "ppo_weights": [
+    2.0497355721641336e-17,
+    0.044333047178982565,
+    2.216652358949124,
+    -2.216652358949124,
+    0.0,
+    0.0
+  ],
+  "ppo_value": 1.933767557431355,
+  "ppo_training": {
+    "step": 100,
+    "policy_loss": -0.02787614803433555,
+    "value_loss": 0.000609070416917578,
+    "approx_kl": -6.900867307712416e-07,
+    "clip_fraction": 0.0,
+    "entropy": 0.06378910401370011,
+    "reward_mean": 1.9584460938263115,
+    "gradient_norm": 0.0004623089810390232,
+    "elapsed_seconds": 0.060719600005541,
+    "rollouts_per_second": 26350.634718509198
+  },
+  "validation": {
+    "reward": {
+      "pairwise_accuracy": 1.0,
+      "mean_margin": 4.045427142834407,
+      "loss": 0.017350827136170536,
+      "n": 2
+    },
+    "baseline": {
+      "mean_loss": 0.6931471805599453,
+      "chosen_probability": 0.5,
+      "n": 2
+    },
+    "dpo": {
+      "mean_loss": 0.5634596026120285,
+      "chosen_probability": 0.9419889739692933,
+      "n": 2
+    },
+    "ppo": {
+      "mean_loss": 0.49581642640559304,
+      "chosen_probability": 0.9882744634168305,
+      "n": 2
+    }
+  }
+}

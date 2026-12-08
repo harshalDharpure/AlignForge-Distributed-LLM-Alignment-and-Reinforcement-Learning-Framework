@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "source_sha256": "563af16077969ebf143f5e9828135cc82bd58a534ed7f4bdefbd4f4da0031741",
+  "seed": 42,
+  "audit": {
+    "rows": 10,
+    "exact_duplicates": 0,
+    "contradictions": 0,
+    "mean_length_difference": 2.0
+  },
+  "splits": {
+    "train": [
+      {
+        "family": "arithmetic-a",
+        "prompt": "What is one plus one?",
+        "chosen": "correct: 2",
+        "rejected": "wrong: 3",
+        "source": "synthetic"
+      },
+      {
+        "family": "arithmetic-b",
+        "prompt": "What is two plus two?",
+        "chosen": "correct: 4",
+        "rejected": "wrong: 5",
+        "source": "synthetic"
+      },
+      {
+        "family": "arithmetic-e",
+        "prompt": "What is five plus five?",
+        "chosen": "correct: 10",
+        "rejected": "wrong: 11",
+        "source": "synthetic"
+      },
+      {
+        "family": "arithmetic-f",
+        "prompt": "What is six plus six?",
+        "chosen": "correct: 12",
+        "rejected": "wrong: 13",
+        "source": "synthetic"
+      },
+      {
+        "family": "arithmetic-g",
+        "prompt": "What is seven plus seven?",
+        "chosen": "correct: 14",
+        "rejected": "wrong: 15",
+        "source": "synthetic"
+      },
+      {
+        "family": "arithmetic-j",
+        "prompt": "What is ten plus ten?",
+        "chosen": "correct: 20",
+        "rejected": "wrong: 21",
+        "source": "synthetic"
+      }
+    ],
+    "validation": [
+      {
+        "family": "arithmetic-c",
+        "prompt": "What is three plus three?",
+        "chosen": "correct: 6",
+        "rejected": "wrong: 7",
+        "source": "synthetic"
+      },
+      {
+        "family": "arithmetic-i",
+        "prompt": "What is nine plus nine?",
+        "chosen": "correct: 18",
+        "rejected": "wrong: 19",
+        "source": "synthetic"
+      }
+    ],
+    "test": [
+      {
+        "family": "arithmetic-d",
+        "prompt": "What is four plus four?",
+        "chosen": "correct: 8",
+        "rejected": "wrong: 9",
+        "source": "synthetic"
+      },
+      {
+        "family": "arithmetic-h",
+        "prompt": "What is eight plus eight?",
+        "chosen": "correct: 16",
+        "rejected": "wrong: 17",
+        "source": "synthetic"
+      }
+    ]
+  }
+}
